@@ -1,19 +1,76 @@
     </main>
-    <footer>
-        <div class="footer-content">
-            <div>
-                <strong>Shiroko Project</strong>
-                <p>Bot ecosystem and Minecraft infrastructure.</p>
+    <footer class="site-footer">
+        <div class="footer-container">
+            <div class="footer-top-grid">
+                <div class="footer-brand-col">
+                    <a href="/" class="logo">
+                        <img src="/assets/img/logo.jpeg" alt="" class="logo-img" width="38" height="38">
+                        <span class="logo-copy">
+                            <strong>Shiroko Project</strong>
+                        </span>
+                        <span class="brand-badge">BOT</span>
+                    </a>
+                    <p class="footer-desc">
+                        Ekosistem asisten WhatsApp AI cerdas bermemori dengan Voice Call AI, Multi-Engine AI Image Hub, Web Supervisi Akademik, Discord Bot, dan infrastruktur server Minecraft.
+                    </p>
+                    <a href="/status" class="footer-status-pill">
+                        <span class="pulse-dot" aria-hidden="true"></span>
+                        <span>Pantau Status Server Live</span>
+                        <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                </div>
+
+                <div class="footer-col">
+                    <h3>Fitur &amp; Layanan</h3>
+                    <ul>
+                        <li><a href="/#fitur">AI &amp; Voice Call</a></li>
+                        <li><a href="/#demo-bot">Demo Bot &amp; AI Image Hub</a></li>
+                        <li><a href="/pixai-api">PixAI Web Auth (API Key)</a></li>
+                        <li><a href="/#katalog-fitur">Katalog Perintah</a></li>
+                        <li><a href="/#paket">Paket VIP &amp; Top-Up</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h3>Ekosistem Proyek</h3>
+                    <ul>
+                        <li><a href="/projects">Semua Proyek</a></li>
+                        <li><a href="/projects#supervisi">Web Supervisi Akademik</a></li>
+                        <li><a href="/status">Status &amp; Telemetry Live</a></li>
+                        <li><a href="/gallery">Galeri Karya AI</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h3>Panduan &amp; Dukungan</h3>
+                    <ul>
+                        <li><a href="/docs">Dokumentasi Lengkap</a></li>
+                        <li><a href="/download">Download &amp; Aset</a></li>
+                        <li><a href="/changelog">Changelog Versi</a></li>
+                        <li><a href="/about">Tentang Shiroko Project</a></li>
+                        <li><a href="/contact">Kontak &amp; Komunitas</a></li>
+                    </ul>
+                </div>
             </div>
-            <div class="social-links">
-                <a href="https://wa.me/6285134342695?text=nak%20coba" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><i class="fab fa-whatsapp" aria-hidden="true"></i></a>
-                <a href="https://discord.gg/k33xPSwWyx" target="_blank" rel="noopener noreferrer" aria-label="Discord"><i class="fab fa-discord" aria-hidden="true"></i></a>
-                <a href="https://github.com/ibnunurbarokah148-wq/bot-shiroko" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+
+            <div class="footer-bottom-bar">
+                <p class="footer-copy">&copy; 2026 Shiroko Project. Layanan otomasi independen dan tidak berafiliasi dengan WhatsApp Inc.</p>
+                <div class="footer-bottom-right">
+                    <div class="social-links">
+                        <a href="https://wa.me/6285134342695?text=nak%20coba" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp Bot"><i class="fab fa-whatsapp" aria-hidden="true"></i></a>
+                        <a href="https://discord.gg/k33xPSwWyx" target="_blank" rel="noopener noreferrer" aria-label="Discord"><i class="fab fa-discord" aria-hidden="true"></i></a>
+                        <a href="https://github.com/ibnunurbarokah148-wq/bot-shiroko" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+                    </div>
+                </div>
             </div>
-            <span class="footer-meta">&copy; 2026 Shiroko Project</span>
         </div>
     </footer>
-    <% if (typeof isHome !== 'undefined' && isHome) { %>
+
+    <button type="button" class="back-to-top" id="back-to-top" aria-label="Kembali ke atas" hidden>
+        <i class="fas fa-arrow-up" aria-hidden="true"></i>
+    </button>
+
+    <% if (typeof isStatusDashboard !== 'undefined' && isStatusDashboard) { %>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
     <script src="https://cdn.socket.io/4.7.2/socket.io.min.js" defer></script>
     <% } %>

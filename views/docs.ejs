@@ -1,6 +1,6 @@
 <%- include('partials/header') %>
 
-<section class="section-padding" style="padding-top: 150px; min-height: 80vh;">
+<section class="section-padding" style="min-height: 75vh;">
     <div class="container">
         <div class="text-center mb-5" data-aos="fade-up">
             <h1 class="glitch" data-text="Docs">Docs</h1>
@@ -16,6 +16,7 @@
                         <li><a href="#whatsapp"><i class="fab fa-whatsapp"></i> WhatsApp Bot</a></li>
                         <li><a href="#discord"><i class="fab fa-discord"></i> Discord Bot</a></li>
                         <li><a href="#minecraft"><i class="fas fa-cube"></i> Minecraft</a></li>
+                        <li><a href="#supervisi"><i class="fas fa-graduation-cap"></i> Web Supervisi</a></li>
                         <li><a href="#pixai"><i class="fas fa-key"></i> PixAI Web Auth</a></li>
                         <li><a href="#dashboard"><i class="fas fa-gauge-high"></i> Control Center</a></li>
                         <li><a href="#operasional"><i class="fas fa-screwdriver-wrench"></i> Operasional</a></li>
@@ -79,7 +80,8 @@
                     <p>Cara memulai menggunakan asisten Shiroko di WhatsApp.</p>
                     <ol class="doc-steps">
                         <li>Buka tautan WhatsApp pada kartu <em>WhatsApp Bot</em> di halaman <a href="/projects">Ecosystem</a>.</li>
-                        <li>Kirim pesan pembuka, lalu ketik <code>!menu</code> untuk melihat kemampuan yang tersedia saat ini.</li>
+                        <li>Kirim pesan pembuka (<code>nak coba</code>), lalu ketik <code>,menu</code> untuk melihat daftar kategori, atau <code>,carifitur &lt;kata&gt;</code> untuk mencari perintah.</li>
+                        <li>Untuk membuat gambar AI dalam satu langkah, gunakan <code>,img &lt;prompt&gt;</code> (mendukung flag <code>--anime</code>, <code>--real</code>, <code>--pro</code>, <code>--tm</code>, <code>--comfy</code>) dan filter foto seperti <code>,toghibli</code> / <code>,tofigura</code>.</li>
                         <li>Setiap pengguna memiliki kuota harian. Kuota terpakai saat memakai fitur AI dan pembuatan media.</li>
                         <li>Fitur khusus pemilik bot, seperti kontrol Minecraft Bot, hanya dapat dijalankan oleh akun owner.</li>
                     </ol>
@@ -118,11 +120,21 @@
                     </ol>
                 </section>
 
+                <section id="supervisi" class="doc-section mt-5">
+                    <h2><i class="fas fa-graduation-cap"></i> Web Supervisi Akademik (Sensei-AI)</h2>
+                    <p>Sistem penilaian dan supervisi pembelajaran guru berbasis AI yang terhubung dua arah dengan WhatsApp Bot Shiroko melalui webhook aman.</p>
+                    <ol class="doc-steps">
+                        <li>Penugasan instrumen supervisi baru otomatis mengirim notifikasi tenggat ke WhatsApp guru.</li>
+                        <li>Setelah evaluasi selesai, guru menerima ringkasan skor dan predikat, atau mengetik <code>,supervisi</code> / <code>,ceknilai</code> kapan saja.</li>
+                        <li>Guru dapat mendengarkan rekaman ulasan audio evaluasi langsung di WhatsApp dengan perintah <code>,podcast</code>.</li>
+                    </ol>
+                </section>
+
                 <section id="pixai" class="doc-section mt-5">
                     <h2><i class="fas fa-key"></i> PixAI Web Auth (Ambil API Key)</h2>
                     <p>Halaman <a href="/pixai-api">PixAI Web Auth</a> dipakai untuk menghubungkan API key PixAI ke mesin gambar bot tanpa mengirim kata sandi Anda ke bot.</p>
                     <ol class="doc-steps">
-                        <li>Di WhatsApp Bot, kirim perintah <code>!api-pixai</code>. Bot membalas dengan kode OTP sekali pakai yang berlaku lima menit.</li>
+                        <li>Di WhatsApp Bot, kirim perintah <code>,api-pixai</code>. Bot membalas dengan kode OTP sekali pakai yang berlaku lima menit.</li>
                         <li>Buka halaman <a href="/pixai-api">PixAI Web Auth</a>, masukkan kode OTP tersebut, lalu tekan <em>Generate</em>.</li>
                         <li>Salin kode bookmarklet yang muncul.</li>
                         <li>Buka tab <code>pixai.art</code> dalam keadaan sudah login, lalu jalankan kode tersebut di address bar.</li>

@@ -1,32 +1,37 @@
 <%- include('partials/header') %>
 
-<section class="section-padding" style="padding-top: 150px; min-height: 80vh;">
+<section class="section-padding" style="min-height: 75vh;">
     <div class="container">
         <div class="text-center mb-5" data-aos="fade-up">
             <h1 class="glitch" data-text="PixAI Web Auth">PixAI Web Auth</h1>
             <p class="subtitle">Generator Token 1-Click untuk Bot Shiroko</p>
         </div>
 
-        <div class="auth-card mx-auto" data-aos="fade-up" data-aos-delay="100" style="max-width: 600px; background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 15px; padding: 2.5rem; text-align: left;">
+        <div class="auth-card mx-auto" data-aos="fade-up" data-aos-delay="100" style="max-width: 600px; border-radius: 20px; padding: 2.25rem; text-align: left;">
             <div id="otp-section">
-                <h3 style="margin-bottom: 15px; color: var(--text-primary);">1. Masukkan Kode OTP</h3>
-                <p style="color: var(--text-secondary); margin-bottom: 20px; font-size: 14px;">
-                    Dapatkan kode OTP dari WhatsApp Bot Shiroko dengan mengetik perintah <strong>!api-pixai</strong>. Kode berlaku selama 5 menit.
+                <h3 style="margin-bottom: 12px; color: var(--text-primary);">1. Masukkan Kode OTP</h3>
+                <p style="color: var(--text-secondary); margin-bottom: 16px; font-size: 14px;">
+                    Dapatkan kode OTP dari WhatsApp Bot Shiroko dengan mengetik perintah <strong>,api-pixai</strong> (atau klik tombol di bawah). Kode berlaku selama 5 menit.
                 </p>
+                <div style="margin-bottom: 16px;">
+                    <a href="https://wa.me/6285134342695?text=,api-pixai" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="width: 100%; justify-content: center;">
+                        <i class="fab fa-whatsapp" aria-hidden="true"></i> Minta Kode OTP Otomatis di WhatsApp (,api-pixai)
+                    </a>
+                </div>
                 <div style="display: flex; gap: 10px; margin-bottom: 20px;">
-                    <input type="text" id="otp-input" placeholder="SRO-XXXX" style="flex: 1; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); background: rgba(0,0,0,0.2); color: #fff; text-transform: uppercase;" autocomplete="off">
+                    <input type="text" id="otp-input" placeholder="SRO-XXXX" style="flex: 1; padding: 12px; text-transform: uppercase;" autocomplete="off">
                     <button id="btn-generate" class="btn btn-primary">Generate</button>
                 </div>
-                <div id="otp-error" style="color: #ef4444; font-size: 14px; display: none; margin-bottom: 15px;"></div>
+                <div id="otp-error" style="color: var(--offline-color); font-size: 14px; display: none; margin-bottom: 15px;"></div>
             </div>
 
-            <div id="result-section" style="display: none; border-top: 1px solid var(--border-color); padding-top: 20px; margin-top: 10px;">
-                <h3 style="margin-bottom: 15px; color: var(--accent-color);">2. Salin & Eksekusi Bookmarklet</h3>
+            <div id="result-section" style="display: none; border-top: 1px solid var(--border-subtle); padding-top: 20px; margin-top: 10px;">
+                <h3 style="margin-bottom: 15px; color: var(--accent-color);">2. Salin &amp; Eksekusi Bookmarklet</h3>
                 <p style="color: var(--text-secondary); margin-bottom: 15px; font-size: 14px;">
                     Klik tombol di bawah untuk menyalin kode rahasianya. Kemudian buka tab <strong>pixai.art</strong>, ketik <strong>javascript:</strong> di address bar lalu paste kodenya.
                 </p>
                 <input type="hidden" id="payload-output">
-                <button id="btn-copy-payload" class="btn" style="width: 100%; padding: 15px; font-size: 16px; font-weight: bold; background: #0ea5e9; color: white; border: none; border-radius: 8px; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px;">
+                <button id="btn-copy-payload" class="btn btn-primary" style="width: 100%; padding: 14px; font-size: 15px;">
                     Salin Kode Bookmarklet
                 </button>
                 <p style="color: var(--text-secondary); margin-top: 15px; font-size: 13px;">
@@ -34,14 +39,14 @@
                 </p>
             </div>
 
-            <div id="opsi-b-section" style="display: none; border-top: 1px solid var(--border-color); padding-top: 20px; margin-top: 20px;">
-                <h3 style="margin-bottom: 15px; color: #10b981;">3. Opsi B: Tempel Token Manual (Jika Popup Muncul)</h3>
+            <div id="opsi-b-section" style="display: none; border-top: 1px solid var(--border-subtle); padding-top: 20px; margin-top: 20px;">
+                <h3 style="margin-bottom: 15px; color: var(--online-color);">3. Opsi B: Tempel Token Manual (Jika Popup Muncul)</h3>
                 <p style="color: var(--text-secondary); margin-bottom: 15px; font-size: 14px;">
                     Jika pada saat mengeksekusi Bookmarklet di atas browser menampilkan popup/prompt "Koneksi otomatis gagal...", silakan salin token JWT (eyJ...) yang ada di dalam popup tersebut dan tempelkan ke bawah ini:
                 </p>
                 <div style="display: flex; gap: 10px;">
-                    <input type="text" id="manual-token-input" placeholder="eyJhbG..." style="flex: 1; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); background: rgba(0,0,0,0.2); color: #fff;" autocomplete="off">
-                    <button id="btn-save-token" class="btn btn-secondary" style="background: #10b981; color: white;">Hubungkan ke Bot</button>
+                    <input type="text" id="manual-token-input" placeholder="eyJhbG..." style="flex: 1; padding: 12px;" autocomplete="off">
+                    <button id="btn-save-token" class="btn btn-primary">Hubungkan ke Bot</button>
                 </div>
                 <div id="manual-alert" class="alert" style="display: none;"></div>
             </div>

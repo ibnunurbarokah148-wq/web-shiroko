@@ -3,52 +3,111 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0b1020">
-    <meta name="description" content="Shiroko Control Center untuk memantau WhatsApp Bot, Discord Bot, Minecraft Bot, dan Minecraft Server.">
+    <meta name="color-scheme" content="light dark">
+    <script>
+    (function () {
+        var scheme = 'light dark';
+        try {
+            var stored = localStorage.getItem('color-scheme');
+            if (stored === 'light' || stored === 'dark') {
+                scheme = stored;
+                document.documentElement.dataset.theme = stored;
+            }
+        } catch (e) {}
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) meta.content = scheme;
+    })();
+    </script>
+    <meta name="theme-color" content="#0284c7">
+    <meta name="description" content="Shiroko Project — Bot WhatsApp AI siap pakai dengan Voice Call AI, Multi-Engine AI Image Hub, Web Supervisi Akademik, Discord Bot, dan Minecraft Server.">
     <title><%= title %></title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/assets/css/main.css?v=<%= assetVersion %>">
     <script>
         window.VPS_API_URL = <%- JSON.stringify(typeof vpsUrl !== 'undefined' ? vpsUrl : 'http://localhost:3000') %>;
     </script>
 </head>
-<body class="<%= typeof isHome !== 'undefined' && isHome ? 'dashboard-page' : '' %>">
-    <div class="ambient-grid" aria-hidden="true"></div>
-    <nav class="navbar" aria-label="Navigasi utama">
-        <div class="nav-container">
-            <a href="/" class="logo" aria-label="Shiroko Control Center">
-                <img src="/assets/img/logo.jpeg" alt="" class="logo-img">
+<body class="<%= typeof isHome !== 'undefined' && isHome ? 'promo-page' : '' %><%= typeof isStatusDashboard !== 'undefined' && isStatusDashboard ? ' dashboard-page' : '' %>">
+    <div class="bg-grid-overlay" aria-hidden="true"></div>
+    <div class="ambient-glow" aria-hidden="true">
+        <span class="glow-blob glow-cyan"></span>
+        <span class="glow-blob glow-purple"></span>
+        <span class="glow-blob glow-emerald"></span>
+    </div>
+
+    <header class="site-header is-wide" id="site-header">
+        <div class="header-inner">
+            <a href="/" class="logo" aria-label="Shiroko Project Beranda">
+                <img src="/assets/img/logo.jpeg" alt="" class="logo-img" width="40" height="40">
                 <span class="logo-copy">
-                    <strong>SHIROKO</strong>
-                    <small>CONTROL CENTER</small>
+                    <strong>Shiroko Project</strong>
                 </span>
+                <span class="brand-badge">BOT</span>
             </a>
-            <div class="nav-links" id="primary-navigation">
-                <a href="/" class="<%= typeof currentPath !== 'undefined' && currentPath === '/' ? 'active' : '' %>">Overview</a>
-                <a href="/projects" class="<%= typeof currentPath !== 'undefined' && currentPath === '/projects' ? 'active' : '' %>">Ecosystem</a>
-                <a href="/status" class="<%= typeof currentPath !== 'undefined' && currentPath === '/status' ? 'active' : '' %>">System Status</a>
-                <a href="/docs" class="<%= typeof currentPath !== 'undefined' && currentPath === '/docs' ? 'active' : '' %>">Docs</a>
-                <div class="nav-more">
-                    <button type="button" aria-expanded="false">More <i class="fas fa-chevron-down" aria-hidden="true"></i></button>
-                    <div class="nav-more-menu">
-                        <a href="/pixai-api" class="<%= typeof currentPath !== 'undefined' && currentPath === '/pixai-api' ? 'active' : '' %>">PixAI Web Auth</a>
-                        <a href="/gallery" class="<%= typeof currentPath !== 'undefined' && currentPath === '/gallery' ? 'active' : '' %>">Gallery</a>
-                        <a href="/download" class="<%= typeof currentPath !== 'undefined' && currentPath === '/download' ? 'active' : '' %>">Download</a>
-                        <a href="/changelog" class="<%= typeof currentPath !== 'undefined' && currentPath === '/changelog' ? 'active' : '' %>">Changelog</a>
-                        <a href="/about" class="<%= typeof currentPath !== 'undefined' && currentPath === '/about' ? 'active' : '' %>">About</a>
-                        <a href="/contact" class="<%= typeof currentPath !== 'undefined' && currentPath === '/contact' ? 'active' : '' %>">Contact</a>
-                    </div>
-                </div>
-            </div>
-            <div class="nav-actions">
-                <a href="/admin" class="btn btn-compact btn-outline"><i class="fas fa-shield-halved" aria-hidden="true"></i> Admin</a>
-                <button class="hamburger" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="primary-navigation">
+
+            <nav class="site-nav" aria-label="Navigasi utama">
+                <button
+                    class="menu-button"
+                    type="button"
+                    popovertarget="site-menu"
+                    popovertargetaction="toggle"
+                    aria-controls="site-menu"
+                    aria-label="Buka menu navigasi"
+                >
                     <i class="fas fa-bars" aria-hidden="true"></i>
+                    <span>Menu</span>
                 </button>
+
+                <ul id="site-menu" class="site-menu">
+                    <li><a href="/#fitur" <%- typeof currentPath !== 'undefined' && currentPath === '/' ? 'aria-current="page"' : '' %>>Fitur</a></li>
+                    <li><a href="/#demo-bot">Demo Bot</a></li>
+                    <li><a href="/#cara-pakai">Cara Pakai</a></li>
+                    <li><a href="/projects" <%- typeof currentPath !== 'undefined' && currentPath === '/projects' ? 'aria-current="page"' : '' %>>Proyek</a></li>
+                    <li><a href="/#paket">Paket</a></li>
+                    <li><a href="/#faq">FAQ</a></li>
+                    <li><a href="/pixai-api" class="nav-highlight" <%- typeof currentPath !== 'undefined' && currentPath === '/pixai-api' ? 'aria-current="page"' : '' %>><i class="fas fa-key" aria-hidden="true"></i> PixAI Auth</a></li>
+                    <li class="nav-dropdown">
+                        <button
+                            class="dropdown-trigger"
+                            type="button"
+                            aria-expanded="false"
+                            aria-controls="more-submenu"
+                            popovertarget="more-submenu"
+                        >
+                            Lainnya <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                        </button>
+                        <ul id="more-submenu" class="dropdown-list" popover="auto">
+                            <li><a href="/status" <%- typeof currentPath !== 'undefined' && currentPath === '/status' ? 'aria-current="page"' : '' %>><i class="fas fa-wave-square" aria-hidden="true"></i> Status Live</a></li>
+                            <li><a href="/docs" <%- typeof currentPath !== 'undefined' && currentPath === '/docs' ? 'aria-current="page"' : '' %>><i class="fas fa-book-open" aria-hidden="true"></i> Docs</a></li>
+                            <li><a href="/gallery" <%- typeof currentPath !== 'undefined' && currentPath === '/gallery' ? 'aria-current="page"' : '' %>><i class="fas fa-images" aria-hidden="true"></i> Gallery</a></li>
+                            <li><a href="/download" <%- typeof currentPath !== 'undefined' && currentPath === '/download' ? 'aria-current="page"' : '' %>><i class="fas fa-download" aria-hidden="true"></i> Download</a></li>
+                            <li><a href="/changelog" <%- typeof currentPath !== 'undefined' && currentPath === '/changelog' ? 'aria-current="page"' : '' %>><i class="fas fa-code-branch" aria-hidden="true"></i> Changelog</a></li>
+                            <li><a href="/about" <%- typeof currentPath !== 'undefined' && currentPath === '/about' ? 'aria-current="page"' : '' %>><i class="fas fa-circle-info" aria-hidden="true"></i> Tentang</a></li>
+                            <li><a href="/contact" <%- typeof currentPath !== 'undefined' && currentPath === '/contact' ? 'aria-current="page"' : '' %>><i class="fas fa-envelope" aria-hidden="true"></i> Kontak</a></li>
+                            <li><a href="/admin"><i class="fas fa-shield-halved" aria-hidden="true"></i> Admin</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="nav-actions">
+                <button type="button" class="theme-toggle-btn" id="theme-toggle" aria-label="Ubah tema warna">
+                    <span class="theme-opt theme-opt-dark" title="Ganti ke mode gelap">
+                        <i class="fas fa-moon" aria-hidden="true"></i>
+                        <span class="sr-only">Ganti ke mode gelap</span>
+                    </span>
+                    <span class="theme-opt theme-opt-light" title="Ganti ke mode terang">
+                        <i class="fas fa-sun" aria-hidden="true"></i>
+                        <span class="sr-only">Ganti ke mode terang</span>
+                    </span>
+                </button>
+                <a href="https://wa.me/6285134342695?text=nak%20coba" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-nav-cta">
+                    <i class="fab fa-whatsapp" aria-hidden="true"></i> <span>Coba Bot Gratis</span>
+                </a>
             </div>
         </div>
-    </nav>
+    </header>
     <main class="content">

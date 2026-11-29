@@ -97,6 +97,7 @@ app.use(express.static(path.join(__dirname, 'public'), {
 }));
 
 const { initDatabase, getAllGallery, addGallery, deleteGallery } = require('./data/database');
+const { getProjects, FALLBACK_CATALOG } = require('./data/projects');
 
 // Inisialisasi Database SQLite
 initDatabase().then(() => {
@@ -128,13 +129,16 @@ const emptyStats = {
     commands: 0
 };
 
+function getBotApiHeaders() {
+    const key = String(process.env.WEB_SECRET_KEY || '').trim();
+    return key ? { 'x-api-key': key } : {};
+}
+
 // Helper to fetch data from VPS
 async function getVPSData() {
     try {
         const response = await axios.get(`${VPS_API_URL}/api/dashboard`, {
-            headers: {
-                'x-api-key': process.env.WEB_SECRET_KEY
-            },
+            headers: getBotApiHeaders(),
             timeout: 5000
         });
         return response.data;
@@ -142,6 +146,25 @@ async function getVPSData() {
         console.error('Failed to fetch from VPS, telemetry marked as unknown:', error.message);
         return { stats: emptyStats, services: [], activity: [], isFallback: true };
     }
+}
+
+let catalogCache = null;
+let catalogCacheTime = 0;
+async function getVPSCatalog() {
+    const now = Date.now();
+    if (catalogCache && now - catalogCacheTime < 60000) return catalogCache;
+    try {
+        const response = await axios.get(`${VPS_API_URL}/api/catalog`, {
+            headers: getBotApiHeaders(),
+            timeout: 5000
+        });
+        if (response.data && Array.isArray(response.data.categories)) {
+            catalogCache = response.data;
+            catalogCacheTime = now;
+            return catalogCache;
+        }
+    } catch {}
+    return FALLBACK_CATALOG;
 }
 
 function normalizeServiceStatus(status) {
@@ -231,11 +254,14 @@ function buildDashboardData(rawData = {}) {
             whatsappUsers: Number(stats.whatsappUsers) || 0,
             aiRequests: Number(stats.aiRequests) || 0,
             commands: Number(stats.commands) || 0,
+            totalCommands: Number(stats.totalCommands) || 0,
+            totalAliases: Number(stats.totalAliases) || 0,
             onlineServices: onlineCount,
             totalServices: services.length,
             globalStatus
         },
         services,
+        allServices: isFallback ? [] : sourceServices,
         activity: Array.isArray(rawData.activity) ? rawData.activity.slice(0, 6) : [],
         activitySeries: rawData.activitySeries && typeof rawData.activitySeries === 'object' ? rawData.activitySeries : null,
         dataSource: isFallback ? 'fallback' : 'live',
@@ -666,13 +692,31 @@ app.get('/api/dashboard', async (req, res) => {
 });
 
 app.get('/', async (req, res) => {
-    const data = await getPublicDashboardData();
-    res.render('home', { title: 'Overview - Shiroko Control Center', data, isHome: true, currentPath: '/' });
+    const [data, catalog] = await Promise.all([getPublicDashboardData(), getVPSCatalog()]);
+    const projects = getProjects(process.env.SUPERVISI_WEB_URL || '');
+    const galleryPreview = (getAllGallery() || []).slice(0, 6);
+    res.render('home', {
+        title: 'Shiroko Project — Bot WhatsApp AI, Image Hub & Ekosistem Digital',
+        data,
+        catalog,
+        projects,
+        galleryPreview,
+        supervisiUrl: process.env.SUPERVISI_WEB_URL || '',
+        isHome: true,
+        currentPath: '/'
+    });
 });
 
 app.get('/projects', async (req, res) => {
     const data = await getPublicDashboardData();
-    res.render('projects', { title: 'Ecosystem - Shiroko Control Center', currentPath: '/projects', data });
+    const projects = getProjects(process.env.SUPERVISI_WEB_URL || '');
+    res.render('projects', {
+        title: 'Proyek & Ekosistem - Shiroko Project',
+        currentPath: '/projects',
+        data,
+        projects,
+        supervisiUrl: process.env.SUPERVISI_WEB_URL || ''
+    });
 });
 app.get('/docs', (req, res) => res.render('docs', { title: 'Docs - Shiroko Control Center', currentPath: '/docs' }));
 app.get('/pixai-api', (req, res) => res.render('pixai-api', { title: 'PixAI Web Auth - Shiroko Control Center', currentPath: '/pixai-api' }));
@@ -738,8 +782,9 @@ app.post('/api/save-pixai-token', pixaiLimiter, async (req, res) => {
 app.get('/status', async (req, res) => {
     const data = await getPublicDashboardData();
     res.render('status', {
-        title: 'System Status - Shiroko Control Center',
+        title: 'System Status - Shiroko Project',
         data,
+        isStatusDashboard: true,
         currentPath: '/status'
     });
 });

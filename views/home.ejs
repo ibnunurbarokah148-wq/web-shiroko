@@ -1,131 +1,620 @@
 <%- include('partials/header') %>
 
-<div class="dashboard-shell" id="ecosystem-dashboard">
-    <header class="dashboard-header">
-        <div>
-            <div class="eyebrow"><span class="eyebrow-line"></span> SHIROKO OPERATIONS</div>
-            <h1>Selamat datang kembali, <span>Sensei.</span></h1>
-            <p>Pantau bot, layanan AI, dan server Minecraft dari satu pusat kendali.</p>
+<%
+const isLive = data.dataSource === 'live';
+const waService = (data.services || []).find(s => s.id === 'whatsapp') || { status: 'UNKNOWN' };
+const catalogCategories = (catalog && Array.isArray(catalog.categories) && catalog.categories.length) ? catalog.categories : [];
+const totalFeatureCount = (catalog && catalog.stats && catalog.stats.uniqueCommands) || (data.summary && data.summary.totalCommands) || 95;
+const totalAliasCount = (catalog && catalog.stats && catalog.stats.totalWithAliases) || (data.summary && data.summary.totalAliases) || 150;
+%>
+
+<!-- 1. CENTERED HERO + COMMAND CENTER SHOWCASE -->
+<section class="hero-section" id="hero" aria-labelledby="hero-title">
+    <div class="landing-container">
+        <div class="hero-center">
+            <a href="/status" class="hero-announce">
+                <span class="pulse-dot" aria-hidden="true"></span>
+                <span class="hero-ver-pill">Shiroko Bot v2.0</span>
+                <span><%= totalFeatureCount %>+ Fitur, 4 Engine AI Image &amp; Web Supervisi</span>
+                <i class="fas fa-arrow-right" aria-hidden="true"></i>
+            </a>
+
+            <h1 id="hero-title">
+                Asisten Bot WhatsApp Siap Pakai<br>
+                <span class="gradient-text">Lebih Pintar, Cepat, &amp; Serbaguna</span>
+            </h1>
+
+            <p class="hero-sub">
+                Fokus ke hal penting, biar bot yang kerja otomatis. Chat AI bermemori, Voice Call AI langsung di WhatsApp,
+                generate gambar via PixAI, UnoRouter, TokenMurah &amp; ComfyUI, Audio FX lokal, Group Guard anti-judol,
+                hingga terhubung live dengan <strong>Web Supervisi Akademik</strong>.
+            </p>
+
+            <div class="hero-cta-group">
+                <a href="https://wa.me/6285134342695?text=nak%20coba" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg">
+                    <i class="fab fa-whatsapp" aria-hidden="true"></i> Coba Bot Gratis di WhatsApp <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                </a>
+                <a href="/pixai-api" class="btn btn-outline btn-lg">
+                    <i class="fas fa-key" aria-hidden="true"></i> Hubungkan PixAI API Key
+                </a>
+            </div>
+
+            <div class="hero-trust-row">
+                <span><i class="fas fa-bolt" aria-hidden="true"></i> Respon Cepat Baileys v7</span>
+                <span><i class="fas fa-palette" aria-hidden="true"></i> 4 Engine AI Image</span>
+                <span><i class="fas fa-shield-halved" aria-hidden="true"></i> Anti-Judol &amp; Group Guard</span>
+                <span><i class="fas fa-graduation-cap" aria-hidden="true"></i> Web Supervisi &amp; PixAI Auth</span>
+            </div>
         </div>
-        <div class="dashboard-header-actions">
-            <div class="live-indicator <%= data.summary.globalStatus.toLowerCase() %>" id="global-status">
-                <span class="status-dot"></span>
-                <div>
-                    <small>ECOSYSTEM STATUS</small>
-                    <strong id="global-status-label"><%= data.summary.globalStatus === 'OPERATIONAL' ? 'All systems operational' : data.summary.globalStatus === 'UNKNOWN' ? 'Telemetry unavailable' : data.summary.globalStatus %></strong>
+
+        <!-- Mac-Style Interactive Command Center -->
+        <div class="console-showcase-wrap" id="demo-bot">
+            <div class="console-window">
+                <div class="console-topbar">
+                    <div class="win-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+
+                    <div class="console-tabs" role="tablist" aria-label="Mode tampilan Command Center">
+                        <button type="button" class="console-tab-btn is-active" data-console-tab="chat">Simulasi Chat</button>
+                        <button type="button" class="console-tab-btn" data-console-tab="engines">AI Image Hub</button>
+                        <button type="button" class="console-tab-btn" data-console-tab="supervisi">Web Supervisi</button>
+                    </div>
+
+                    <div class="console-status-chip">
+                        <span class="pulse-dot" aria-hidden="true"></span>
+                        <span><%= isLive && waService.status === 'ONLINE' ? 'WA ONLINE • ' + data.summary.onlineServices + '/' + data.summary.totalServices + ' Aktif' : 'Shiroko Core Ready' %></span>
+                    </div>
+                </div>
+
+                <div class="console-grid">
+                    <!-- Left Column: Profile & Engine Health -->
+                    <aside class="console-side-col console-left-col" aria-label="Profil & Status Engine">
+                        <div class="console-bot-profile">
+                            <img src="/assets/img/logo.jpeg" alt="Avatar Shiroko Bot" width="42" height="42">
+                            <div>
+                                <strong>Shiroko Assistant</strong>
+                                <small>WhatsApp &bull; Discord &bull; Web</small>
+                            </div>
+                        </div>
+
+                        <div class="console-mini-metrics">
+                            <div class="mini-metric-row">
+                                <span>Fitur Katalog</span>
+                                <strong><%= totalFeatureCount %>+ Cmd</strong>
+                            </div>
+                            <div class="mini-metric-row">
+                                <span>Total Alias</span>
+                                <strong><%= totalAliasCount %> Perintah</strong>
+                            </div>
+                            <div class="mini-metric-row">
+                                <span>AI Image Hub</span>
+                                <strong>4 Engine</strong>
+                            </div>
+                            <div class="mini-metric-row">
+                                <span>Status Telemetry</span>
+                                <strong><%= isLive ? 'LIVE API' : 'STANDBY' %></strong>
+                            </div>
+                        </div>
+                    </aside>
+
+                    <!-- Center Column: Interactive Chat Demo -->
+                    <div class="console-chat-pane">
+                        <div class="console-pane-head">
+                            <strong id="console-pane-title">Simulasi Percakapan Bot WhatsApp</strong>
+                            <button type="button" class="chat-pause-btn" id="chat-demo-toggle" aria-label="Jeda animasi pratinjau chat">
+                                <i class="fas fa-pause" aria-hidden="true"></i> <span>Jeda</span>
+                            </button>
+                        </div>
+
+                        <div class="chat-thread" id="chat-demo-thread" aria-live="polite">
+                            <div class="chat-bubble user">
+                                <code>,img --anime sunaookami shiroko di atap sekolah senja</code>
+                                <time>19:40</time>
+                            </div>
+                            <div class="chat-bubble bot">
+                                <p>🎨 <strong>AI Image Hub</strong> — Merender via <em>PixAI / UnoRouter (nova-anime-xl:free)</em>... Selesai dalam 4 detik, Sensei! ✨</p>
+                                <div class="chat-media-mock">
+                                    <span><i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i> Generated 1024&times;1024 Anime Illustration</span>
+                                </div>
+                                <time>19:40</time>
+                            </div>
+                        </div>
+
+                        <div class="chat-scenario-pills" role="group" aria-label="Pilih skenario demo">
+                            <button type="button" class="scenario-pill is-active" data-scenario="image">,img --anime</button>
+                            <button type="button" class="scenario-pill" data-scenario="style">,toghibli</button>
+                            <button type="button" class="scenario-pill" data-scenario="supervisi">,supervisi</button>
+                            <button type="button" class="scenario-pill" data-scenario="canvas">,balogo</button>
+                            <button type="button" class="scenario-pill" data-scenario="audio">,nightcore</button>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Quick Command Cheatsheet -->
+                    <aside class="console-side-col console-right-col" aria-label="Pintasan perintah cepat">
+                        <span class="panel-kicker">PINTASAN CEPAT</span>
+                        <div class="cheatsheet-list">
+                            <button type="button" class="cheat-btn" data-copy=",menu"><code>,menu</code><span>Buka Menu</span></button>
+                            <button type="button" class="cheat-btn" data-copy=",img --anime "><code>,img --anime</code><span>Gambar AI</span></button>
+                            <button type="button" class="cheat-btn" data-copy=",toghibli"><code>,toghibli</code><span>Gaya Ghibli</span></button>
+                            <button type="button" class="cheat-btn" data-copy=",api-pixai"><code>,api-pixai</code><span>OTP PixAI</span></button>
+                            <button type="button" class="cheat-btn" data-copy=",supervisi"><code>,supervisi</code><span>Rapor Guru</span></button>
+                            <button type="button" class="cheat-btn" data-copy=",dl "><code>,dl &lt;url&gt;</code><span>Downloader</span></button>
+                        </div>
+                        <a href="#katalog-fitur" class="btn btn-outline btn-compact w-100">Lihat Semua Perintah &rarr;</a>
+                    </aside>
                 </div>
             </div>
-            <button class="icon-button" id="refresh-dashboard" type="button" aria-label="Perbarui dashboard"><i class="fas fa-rotate" aria-hidden="true"></i></button>
         </div>
-    </header>
+    </div>
 
-    <section class="persona-banner" aria-label="Pesan Shiroko">
-        <img src="/assets/img/logo.jpeg" alt="Persona Shiroko" class="persona-avatar">
-        <div class="persona-copy">
-            <span class="persona-name">SHIROKO</span>
-            <p id="shiroko-message"><%= data.dataSource === 'live' ? 'Semua kanal sedang kupantau.' : 'Telemetry bot belum terhubung; status belum dapat dipastikan.' %> Data terakhir diperbarui <time id="last-updated"><%= data.updatedAt ? new Date(data.updatedAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '--:--:--' %></time>.</p>
-        </div>
-        <div class="signal-bars" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-    </section>
-
-    <section class="kpi-grid" aria-label="Ringkasan ekosistem">
-        <article class="kpi-card featured">
-            <div class="kpi-top"><span>Pesan diproses</span><i class="fas fa-message"></i></div>
-            <strong class="metric" id="stat-totalChat"><%= data.summary.totalChat.toLocaleString('id-ID') %></strong>
-            <div class="metric-meta"><span class="trend positive"><i class="fas fa-arrow-trend-up"></i> Live</span><span>semua platform</span></div>
-        </article>
-        <article class="kpi-card">
-            <div class="kpi-top"><span>Pengguna terhubung</span><i class="fas fa-users"></i></div>
-            <strong class="metric" id="stat-activeUsers"><%= data.summary.activeUsers.toLocaleString('id-ID') %></strong>
-            <div class="metric-meta"><span><b id="stat-whatsappUsers"><%= data.summary.whatsappUsers.toLocaleString('id-ID') %></b> WA</span><span><b id="stat-discordUsers"><%= data.summary.discordUsers.toLocaleString('id-ID') %></b> Discord</span></div>
-        </article>
-        <article class="kpi-card">
-            <div class="kpi-top"><span>AI requests</span><i class="fas fa-brain"></i></div>
-            <strong class="metric" id="stat-aiRequests"><%= data.summary.aiRequests.toLocaleString('id-ID') %></strong>
-            <div class="metric-meta"><span class="trend positive"><i class="fas fa-bolt"></i> Active</span><span>provider terintegrasi</span></div>
-        </article>
-        <article class="kpi-card">
-            <div class="kpi-top"><span>Commands</span><i class="fas fa-terminal"></i></div>
-            <strong class="metric" id="stat-commands"><%= data.summary.commands.toLocaleString('id-ID') %></strong>
-            <div class="metric-meta"><span><b id="online-count"><%= data.summary.onlineServices %>/<%= data.summary.totalServices %></b> core online</span><span>hari ini</span></div>
-        </article>
-    </section>
-
-    <section class="dashboard-grid">
-        <article class="panel activity-panel">
-            <header class="panel-header">
-                <div><span class="panel-kicker"><%= data.activitySeries ? 'LIVE TRAFFIC' : 'ACTIVITY PREVIEW' %></span><h2>Aktivitas ekosistem</h2></div>
-                <div class="chart-legend"><span class="whatsapp">WhatsApp</span><span class="discord">Discord</span><span class="minecraft">Minecraft</span></div>
-            </header>
-            <div class="chart-wrap" data-series='<%- JSON.stringify(data.activitySeries || null) %>'>
-                <canvas id="activity-chart" aria-label="Grafik aktivitas platform"></canvas>
-                <% if (!data.activitySeries) { %><span class="chart-demo-badge">DATA DEMO</span><% } %>
-            </div>
-        </article>
-
-        <aside class="panel health-panel">
-            <header class="panel-header">
-                <div><span class="panel-kicker">SYSTEM HEALTH</span><h2>Core services</h2></div>
-                <a href="/status" class="panel-link">Lihat semua <i class="fas fa-arrow-right"></i></a>
-            </header>
-            <div class="health-score">
-                <div class="health-ring" id="health-ring" style="--score: <%= data.summary.totalServices ? (data.summary.onlineServices / data.summary.totalServices) * 360 : 0 %>deg">
-                    <span><b id="health-percentage"><%= data.summary.totalServices ? Math.round((data.summary.onlineServices / data.summary.totalServices) * 100) : '--' %></b><%= data.summary.totalServices ? '%' : '' %></span>
+    <!-- 2. METRICS / TRUST STRIP -->
+    <div class="landing-metrics">
+        <div class="landing-container metrics-grid">
+            <% if (isLive) { %>
+                <div class="metric-box">
+                    <strong><%= data.summary.totalChat.toLocaleString('id-ID') %></strong>
+                    <span>Pesan Diproses</span>
+                    <small>Trafik live lintas WhatsApp &amp; Discord</small>
                 </div>
-                <div><strong>Operational score</strong><p>Ketersediaan empat layanan inti.</p></div>
+                <div class="metric-box">
+                    <strong><%= data.summary.activeUsers.toLocaleString('id-ID') %></strong>
+                    <span>Pengguna Terhubung</span>
+                    <small><%= data.summary.whatsappUsers.toLocaleString('id-ID') %> WA &bull; <%= data.summary.discordUsers.toLocaleString('id-ID') %> Discord</small>
+                </div>
+                <div class="metric-box">
+                    <strong><%= data.summary.imageGenerated.toLocaleString('id-ID') %></strong>
+                    <span>Karya AI Image Hub</span>
+                    <small>PixAI, UnoRouter, TokenMurah &amp; ComfyUI</small>
+                </div>
+                <div class="metric-box">
+                    <strong><%= totalFeatureCount %>+</strong>
+                    <span>Fitur Siap Pakai</span>
+                    <small><%= totalAliasCount %> perintah termasuk alias</small>
+                </div>
+            <% } else { %>
+                <div class="metric-box">
+                    <strong><%= totalFeatureCount %>+</strong>
+                    <span>Fitur &amp; Perintah</span>
+                    <small><%= totalAliasCount %> alias siap dipakai di chat</small>
+                </div>
+                <div class="metric-box">
+                    <strong>4 Hub</strong>
+                    <span>Engine AI Image</span>
+                    <small>PixAI, UnoRouter, TokenMurah &amp; ComfyUI</small>
+                </div>
+                <div class="metric-box">
+                    <strong>5 Proyek</strong>
+                    <span>Ekosistem Terhubung</span>
+                    <small>WA, Supervisi, PixAI Auth, Discord, MC</small>
+                </div>
+                <div class="metric-box">
+                    <strong><a href="/status">Live Monitor</a></strong>
+                    <span>Telemetry Real-Time</span>
+                    <small>Pantau uptime &amp; latensi server</small>
+                </div>
+            <% } %>
+        </div>
+    </div>
+</section>
+
+<!-- 3. KEUNGGULAN BENTO GRID -->
+<section class="promo-section" id="fitur" aria-labelledby="bento-title">
+    <div class="landing-container">
+        <header class="section-center-head">
+            <span class="section-pill"><i class="fas fa-sparkles" aria-hidden="true"></i> Keunggulan Shiroko Project</span>
+            <h2 id="bento-title">Semua Perlengkapan Taktis dalam Satu Bot</h2>
+            <p>Dirancang cepat, ringan di HP maupun grup ramai, dan langsung terintegrasi ke ekosistem web serta game server milikmu.</p>
+        </header>
+
+        <div class="bento-grid">
+            <article class="bento-card">
+                <div class="bento-card-top">
+                    <span class="bento-icon"><i class="fas fa-brain" aria-hidden="true"></i></span>
+                    <span class="bento-pill">AI &amp; VOICE CALL</span>
+                </div>
+                <h3>AI Companion &amp; Call AI Real-Time</h3>
+                <p>Ngobrol natural dengan memori jangka panjang lintas sesi, mode waifu interaktif, serta panggilan suara AI real-time langsung lewat WhatsApp.</p>
+                <div class="bento-card-foot">
+                    <code>,shiroko &bull; ,aimode &bull; ,callai</code>
+                    <button type="button" class="copy-cmd-btn" data-copy=",shiroko Halo Shiroko!"><span>Salin</span></button>
+                </div>
+            </article>
+
+            <article class="bento-card">
+                <div class="bento-card-top">
+                    <span class="bento-icon purple"><i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i></span>
+                    <span class="bento-pill">MULTI-ENGINE</span>
+                </div>
+                <h3>AI Image Hub &amp; Transformasi Foto</h3>
+                <p>Generate 1-langkah via PixAI, 30+ model UnoRouter, TokenMurah, &amp; ComfyUI Cloud. Plus filter foto <code>,toghibli</code>, <code>,tochibi</code>, dan <code>,tofigura</code>.</p>
+                <div class="bento-card-foot">
+                    <code>,img &bull; ,imgmodels &bull; ,api-pixai</code>
+                    <a href="/pixai-api">PixAI Auth &rarr;</a>
+                </div>
+            </article>
+
+            <article class="bento-card">
+                <div class="bento-card-top">
+                    <span class="bento-icon emerald"><i class="fas fa-headphones-simple" aria-hidden="true"></i></span>
+                    <span class="bento-pill">LOCAL FFMPEG</span>
+                </div>
+                <h3>Audio FX &amp; Media Downloader</h3>
+                <p>Unduh video TikTok, IG Reels, YouTube &amp; FB tanpa watermark lewat <code>,dl</code>. Edit audio secara lokal ke Nightcore, Bass Boost, 8D, atau stiker bersuara.</p>
+                <div class="bento-card-foot">
+                    <code>,dl &bull; ,nightcore &bull; ,saudio</code>
+                    <button type="button" class="copy-cmd-btn" data-copy=",nightcore"><span>Salin</span></button>
+                </div>
+            </article>
+
+            <article class="bento-card">
+                <div class="bento-card-top">
+                    <span class="bento-icon amber"><i class="fas fa-shield-halved" aria-hidden="true"></i></span>
+                    <span class="bento-pill">GROUP GUARD</span>
+                </div>
+                <h3>Proteksi Grup &amp; Jadwal Otomatis</h3>
+                <p>Blokir otomatis link judol/phishing, pantau keaktifan anggota, rekap absen harian, pengingat salat + BMKG gempa otomatis, dan jadwal buka/tutup grup.</p>
+                <div class="bento-card-foot">
+                    <code>,antijudol &bull; ,absen &bull; ,jadwalgrup</code>
+                    <button type="button" class="copy-cmd-btn" data-copy=",antijudol on"><span>Salin</span></button>
+                </div>
+            </article>
+
+            <article class="bento-card">
+                <div class="bento-card-top">
+                    <span class="bento-icon"><i class="fas fa-palette" aria-hidden="true"></i></span>
+                    <span class="bento-pill">CANVAS &amp; TOOLS</span>
+                </div>
+                <h3>Blue Archive Logo, QR, PDF &amp; OCR</h3>
+                <p>Buat logo gaya Blue Archive instan, kartu profil XP, fake tweet, iPhone quote, gabung gambar ke PDF, buat/scan QR code, serta OCR gambar ke teks.</p>
+                <div class="bento-card-foot">
+                    <code>,balogo &bull; ,img2pdf &bull; ,qr</code>
+                    <button type="button" class="copy-cmd-btn" data-copy=",balogo Blue | Archive"><span>Salin</span></button>
+                </div>
+            </article>
+
+            <article class="bento-card">
+                <div class="bento-card-top">
+                    <span class="bento-icon emerald"><i class="fas fa-graduation-cap" aria-hidden="true"></i></span>
+                    <span class="bento-pill">WEB SUPERVISI</span>
+                </div>
+                <h3>Terhubung Web Supervisi Akademik</h3>
+                <p>Guru &amp; supervisor dapat mengecek rapor penilaian AI (Sensei-AI / GO Supervisi), menerima notifikasi penugasan, hingga mendengar podcast evaluasi di WA.</p>
+                <div class="bento-card-foot">
+                    <code>,supervisi &bull; ,podcast</code>
+                    <a href="/projects#supervisi">Detail Integrasi &rarr;</a>
+                </div>
+            </article>
+        </div>
+    </div>
+</section>
+
+<!-- 4. KATALOG PERINTAH LENGKAP (TABS) -->
+<section class="promo-section promo-section-surface" id="katalog-fitur" aria-labelledby="catalog-title">
+    <div class="landing-container">
+        <header class="section-center-head">
+            <span class="section-pill"><i class="fas fa-terminal" aria-hidden="true"></i> Katalog Perintah Interaktif</span>
+            <h2 id="catalog-title">Jelajahi <%= totalFeatureCount %>+ Fitur per Kategori</h2>
+            <p>Pilih tab kategori di bawah untuk melihat perintah siap pakai dan salin langsung ke WhatsApp.</p>
+        </header>
+
+        <div class="catalog-tabs" id="feature-tabs">
+            <div class="tablist-scroller" role="tablist" aria-label="Kategori fitur Bot Shiroko">
+                <% catalogCategories.forEach((cat, idx) => { %>
+                    <button
+                        type="button"
+                        role="tab"
+                        id="tab-<%= cat.key %>"
+                        aria-selected="<%= idx === 0 ? 'true' : 'false' %>"
+                        tabindex="<%= idx === 0 ? '0' : '-1' %>"
+                        data-tab-target="panel-<%= cat.key %>"
+                    >
+                        <span aria-hidden="true"><%= cat.emoji %></span>
+                        <span><%= cat.label %></span>
+                    </button>
+                <% }) %>
             </div>
-            <div class="compact-service-list" id="compact-service-list">
-                <% data.services.forEach(service => { %>
-                    <div class="compact-service" data-service-id="<%= service.id %>">
-                        <span class="service-icon <%= service.accent %>"><i class="<%= service.icon %>"></i></span>
-                        <div><strong><%= service.name %></strong><small><%= service.description %></small></div>
-                        <span class="service-state <%= service.status.toLowerCase() %>"><i></i><%= service.status %></span>
+
+            <div class="tab-panels-stage">
+                <% catalogCategories.forEach((cat, idx) => { %>
+                    <div
+                        role="tabpanel"
+                        id="panel-<%= cat.key %>"
+                        aria-labelledby="tab-<%= cat.key %>"
+                        <%- idx === 0 ? 'tabindex="0"' : 'hidden="until-found"' %>
+                    >
+                        <div class="panel-inner-box">
+                            <div class="cat-intro-row">
+                                <div>
+                                    <h3><%= cat.emoji %> <%= cat.label %></h3>
+                                    <p><%= cat.description %></p>
+                                </div>
+                                <span class="cat-count-pill"><%= cat.commands.length %> fitur</span>
+                            </div>
+
+                            <div class="feature-card-grid">
+                                <% cat.commands.slice(0, 9).forEach(item => { %>
+                                    <article class="feature-item-card">
+                                        <header>
+                                            <code><%= item.cmd %></code>
+                                            <% if (item.tier === 'vip') { %>
+                                                <span class="tier-badge vip">VIP</span>
+                                            <% } else if (item.tier === 'owner') { %>
+                                                <span class="tier-badge owner">OWNER</span>
+                                            <% } else { %>
+                                                <span class="tier-badge free">FREE</span>
+                                            <% } %>
+                                        </header>
+                                        <p><%= item.desc %></p>
+                                        <footer>
+                                            <button type="button" class="copy-cmd-btn" data-copy="<%= item.cmd %>">
+                                                <i class="fas fa-copy" aria-hidden="true"></i> <span>Salin <%= item.cmd %></span>
+                                            </button>
+                                        </footer>
+                                    </article>
+                                <% }) %>
+                            </div>
+                        </div>
                     </div>
                 <% }) %>
             </div>
-        </aside>
-    </section>
+        </div>
+    </div>
+</section>
 
-    <section class="services-section">
-        <header class="section-heading">
-            <div><span class="panel-kicker">CONNECTED PLATFORMS</span><h2>Shiroko ecosystem</h2></div>
-            <a href="/projects" class="btn btn-outline">Jelajahi ekosistem <i class="fas fa-arrow-right"></i></a>
+<!-- 5. ALUR 3 LANGKAH MUDAH -->
+<section class="promo-section" id="cara-pakai" aria-labelledby="steps-title">
+    <div class="landing-container">
+        <header class="section-center-head">
+            <span class="section-pill"><i class="fas fa-route" aria-hidden="true"></i> Alur 3 Langkah Mudah</span>
+            <h2 id="steps-title">Siap Pakai dalam Hitungan Detik</h2>
+            <p>Tidak perlu install aplikasi tambahan. Semua berjalan langsung dari WhatsApp atau halaman web ini.</p>
         </header>
-        <div class="service-grid" id="service-grid">
-            <% data.services.forEach(service => { %>
-                <article class="service-card <%= service.accent %>" data-service-id="<%= service.id %>">
-                    <div class="service-card-top">
-                        <span class="service-icon <%= service.accent %>"><i class="<%= service.icon %>"></i></span>
-                        <span class="service-state <%= service.status.toLowerCase() %>"><i></i><%= service.status %></span>
+
+        <div class="steps-timeline">
+            <article class="step-card">
+                <span class="step-numeral">01</span>
+                <div class="step-icon"><i class="fab fa-whatsapp" aria-hidden="true"></i></div>
+                <h3>Sapa Bot di WhatsApp</h3>
+                <p>Klik tombol <strong>Coba Bot Gratis</strong> lalu kirim pesan pembuka <code>nak coba</code> atau langsung ketik <code>,menu</code> untuk membuka daftar fitur interaktif.</p>
+            </article>
+
+            <article class="step-card">
+                <span class="step-numeral">02</span>
+                <div class="step-icon"><i class="fas fa-key" aria-hidden="true"></i></div>
+                <h3>Pakai AI &amp; Hubungkan PixAI</h3>
+                <p>Gunakan 20 token gratis harian untuk chat AI, <code>,dl</code>, dan <code>,img</code>. Punya akun PixAI? Ketik <code>,api-pixai</code> lalu tukar OTP di halaman <strong>/pixai-api</strong>.</p>
+            </article>
+
+            <article class="step-card">
+                <span class="step-numeral">03</span>
+                <div class="step-icon"><i class="fas fa-layer-group" aria-hidden="true"></i></div>
+                <h3>Integrasikan ke Grup &amp; Proyek</h3>
+                <p>Undang ke grup untuk proteksi anti-judol &amp; game, atau gunakan bersama <strong>Web Supervisi</strong>, <strong>Discord</strong>, dan <strong>Minecraft Server</strong>.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<!-- 6. PORTOFOLIO & EKOSISTEM PROYEK -->
+<section class="promo-section promo-section-surface" id="proyek" aria-labelledby="projects-title">
+    <div class="landing-container">
+        <header class="section-center-head">
+            <span class="section-pill"><i class="fas fa-diagram-project" aria-hidden="true"></i> Ekosistem &amp; Portofolio</span>
+            <h2 id="projects-title">Proyek Terintegrasi dalam Shiroko Project</h2>
+            <p>Selain Bot WhatsApp, seluruh layanan AI, Supervisi Akademik, PixAI Web Auth, Discord, dan Minecraft saling terhubung.</p>
+        </header>
+
+        <div class="showcase-grid">
+            <% projects.forEach(proj => { %>
+                <article class="showcase-card <%= proj.accent %>">
+                    <header class="showcase-card-head">
+                        <span class="showcase-icon <%= proj.accent %>"><i class="<%= proj.icon %>" aria-hidden="true"></i></span>
+                        <div>
+                            <span class="product-type"><%= proj.type %></span>
+                            <h3><%= proj.name %></h3>
+                        </div>
+                        <%
+                        const svc = proj.serviceId ? (data.services || []).find(s => s.id === proj.serviceId) : null;
+                        const badge = svc ? svc.status : (proj.badgeText || 'AKTIF');
+                        const badgeClass = svc ? svc.status.toLowerCase() : 'online';
+                        %>
+                        <span class="service-state <%= badgeClass %>"><i></i><%= badge %></span>
+                    </header>
+
+                    <div class="showcase-card-body">
+                        <p><%= proj.summary %></p>
+                        <ul class="product-features">
+                            <% proj.highlights.forEach(h => { %>
+                                <li><i class="fas fa-check" aria-hidden="true"></i><span><%= h %></span></li>
+                            <% }) %>
+                        </ul>
+                        <% if (proj.copyAddresses && proj.copyAddresses.length) { %>
+                            <div class="mini-ip-row">
+                                <% proj.copyAddresses.forEach(addr => { %>
+                                    <button type="button" class="mini-ip-btn" data-copy="<%= addr.value %>">
+                                        <span><%= addr.label %></span>
+                                        <code><%= addr.value %></code>
+                                        <i class="fas fa-copy" aria-hidden="true"></i>
+                                    </button>
+                                <% }) %>
+                            </div>
+                        <% } %>
                     </div>
-                    <h3><%= service.name %></h3>
-                    <p><%= service.description %></p>
-                    <div class="service-card-footer"><span>Heartbeat</span><strong><%= service.status === 'ONLINE' ? 'Connected' : 'Awaiting signal' %></strong></div>
+
+                    <footer class="showcase-card-foot">
+                        <a href="<%= proj.primaryAction.href %>" <% if (proj.primaryAction.external) { %>target="_blank" rel="noopener noreferrer"<% } %> class="btn btn-primary btn-compact">
+                            <i class="<%= proj.primaryAction.icon %>" aria-hidden="true"></i> <%= proj.primaryAction.label %>
+                        </a>
+                        <a href="<%= proj.secondaryAction.href %>" <% if (proj.secondaryAction.external) { %>target="_blank" rel="noopener noreferrer"<% } %> class="btn btn-outline btn-compact">
+                            <i class="<%= proj.secondaryAction.icon %>" aria-hidden="true"></i> <%= proj.secondaryAction.label %>
+                        </a>
+                    </footer>
                 </article>
             <% }) %>
         </div>
-    </section>
 
-    <section class="bottom-grid">
-        <article class="panel terminal-panel">
-            <header class="panel-header"><div><span class="panel-kicker">RECENT SIGNALS</span><h2>Activity feed</h2></div><span class="terminal-live"><i></i> LIVE</span></header>
-            <div class="activity-feed" id="activity-feed">
-                <% if (data.activity.length) { %>
-                    <% data.activity.forEach(item => { %><div class="activity-row"><time><%= item.time || '--:--' %></time><i class="fas fa-circle-nodes"></i><p><%= item.message || item.title %></p></div><% }) %>
-                <% } else { %>
-                    <div class="activity-row is-empty"><time>--:--</time><i class="fas fa-satellite-dish"></i><p>Belum ada event telemetry yang diterima dari bot.</p></div>
-                <% } %>
+        <% if (galleryPreview && galleryPreview.length) { %>
+            <div class="gallery-strip">
+                <div class="gallery-strip-head">
+                    <h3>Showcase Karya Terbaru</h3>
+                    <a href="/gallery">Lihat semua galeri <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                </div>
+                <div class="gallery-strip-grid">
+                    <% galleryPreview.forEach(item => { %>
+                        <a href="/gallery" class="gallery-thumb-card">
+                            <img src="<%= item.url %>" alt="<%= item.title || 'Artwork Shiroko' %>" loading="lazy">
+                            <span><%= item.title || 'Artwork' %></span>
+                        </a>
+                    <% }) %>
+                </div>
             </div>
-        </article>
-        <article class="panel quick-panel">
-            <header class="panel-header"><div><span class="panel-kicker">QUICK ACCESS</span><h2>Command shortcuts</h2></div></header>
-            <div class="quick-links">
-                <a href="/status"><span><i class="fas fa-wave-square"></i></span><div><strong>System status</strong><small>Periksa semua layanan</small></div><i class="fas fa-chevron-right"></i></a>
-                <a href="/projects"><span><i class="fas fa-cubes"></i></span><div><strong>Project ecosystem</strong><small>Bot dan Minecraft</small></div><i class="fas fa-chevron-right"></i></a>
-                <a href="/admin"><span><i class="fas fa-shield-halved"></i></span><div><strong>Admin console</strong><small>Kontrol dan deployment</small></div><i class="fas fa-chevron-right"></i></a>
+        <% } %>
+    </div>
+</section>
+
+<!-- 7. HARGA & PAKET LAYANAN -->
+<section class="promo-section" id="paket" aria-labelledby="pricing-title">
+    <div class="landing-container">
+        <header class="section-center-head">
+            <span class="section-pill"><i class="fas fa-gem" aria-hidden="true"></i> Paket &amp; Token</span>
+            <h2 id="pricing-title">Mulai Gratis Setiap Hari, Upgrade Kapan Saja</h2>
+            <p>Bot WhatsApp Shiroko gratis dipakai setiap hari. Tersedia VIP &amp; Top-Up token dengan verifikasi aman langsung ke Owner.</p>
+        </header>
+
+        <div class="pricing-grid">
+            <article class="pricing-card">
+                <header>
+                    <span class="tier-badge free">GRATIS HARIAN</span>
+                    <h3>Sensei Standard</h3>
+                    <div class="price-tag">Rp 0 <span>/ hari</span></div>
+                </header>
+                <ul class="product-features">
+                    <li><i class="fas fa-check" aria-hidden="true"></i><span>Reset 20 token otomatis jam 00:00 WIB</span></li>
+                    <li><i class="fas fa-check" aria-hidden="true"></i><span>Akses AI Chat, Downloader, Audio FX, Tools &amp; Games</span></li>
+                    <li><i class="fas fa-check" aria-hidden="true"></i><span>Akses AI Image Free &amp; PixAI Web Auth</span></li>
+                </ul>
+                <footer>
+                    <a href="https://wa.me/6285134342695?text=nak%20coba" target="_blank" rel="noopener noreferrer" class="btn btn-outline w-100">Mulai Gratis di WA</a>
+                </footer>
+            </article>
+
+            <article class="pricing-card featured">
+                <header>
+                    <span class="tier-badge vip">PALING POPULER</span>
+                    <h3>VIP Premium</h3>
+                    <div class="price-tag">Rp 15.000 <span>/ 30 hari</span></div>
+                </header>
+                <ul class="product-features">
+                    <li><i class="fas fa-check" aria-hidden="true"></i><span>Jatah 300 token harian + prioritas model AI Pro</span></li>
+                    <li><i class="fas fa-check" aria-hidden="true"></i><span>Akses Voice Call AI (<code>,callai</code>) &amp; Music Call</span></li>
+                    <li><i class="fas fa-check" aria-hidden="true"></i><span>Akses ComfyUI Cloud GPU &amp; Ghost Mode (<code>,kepo</code>)</span></li>
+                </ul>
+                <footer>
+                    <a href="https://wa.me/6285134342695?text=,premium" target="_blank" rel="noopener noreferrer" class="btn btn-primary w-100">Aktifkan VIP via WA</a>
+                </footer>
+            </article>
+
+            <article class="pricing-card">
+                <header>
+                    <span class="tier-badge owner">TOKEN &amp; JADIBOT</span>
+                    <h3>Top-Up &amp; Sewa Bot</h3>
+                    <div class="price-tag">Mulai Rp 5.000</div>
+                </header>
+                <ul class="product-features">
+                    <li><i class="fas fa-check" aria-hidden="true"></i><span>Top-Up 50–1500 Token via QRIS dinamis (<code>,topup</code>)</span></li>
+                    <li><i class="fas fa-check" aria-hidden="true"></i><span>Sewa Jadibot di nomor sendiri Rp 20.000 (<code>,jadibot</code>)</span></li>
+                    <li><i class="fas fa-check" aria-hidden="true"></i><span>Kirim bukti transaksi langsung via <code>,bukti</code> ke Owner</span></li>
+                </ul>
+                <footer>
+                    <a href="https://wa.me/6285134342695?text=,topup" target="_blank" rel="noopener noreferrer" class="btn btn-outline w-100">Lihat Paket di WA</a>
+                </footer>
+            </article>
+        </div>
+    </div>
+</section>
+
+<!-- 8. FAQ SEARCHABLE ACCORDION -->
+<section class="promo-section promo-section-surface" id="faq" aria-labelledby="faq-title">
+    <div class="landing-container">
+        <header class="section-center-head">
+            <span class="section-pill"><i class="fas fa-circle-question" aria-hidden="true"></i> Tanya Jawab</span>
+            <h2 id="faq-title">Pertanyaan yang Sering Diajukan</h2>
+            <p>Cari informasi seputar cara menggunakan Bot Shiroko, menghubungkan API Key PixAI, hingga integrasi Web Supervisi.</p>
+        </header>
+
+        <div class="faq-wrap">
+            <div class="faq-search-box">
+                <i class="fas fa-search" aria-hidden="true"></i>
+                <label for="faq-search" class="sr-only">Cari pertanyaan FAQ</label>
+                <input type="search" id="faq-search" class="faq-search-input" placeholder="Ketik kata kunci untuk mencari jawaban (misal: pixai, supervisi, token, gambar)...">
             </div>
-        </article>
-    </section>
-</div>
+
+            <div class="faq-accordion" id="faq-list">
+                <details class="faq-item" open>
+                    <summary>Bagaimana cara mulai memakai Bot WhatsApp Shiroko secara gratis?</summary>
+                    <div class="faq-answer">
+                        Klik tombol <strong>Coba Bot Gratis</strong> lalu kirim pesan <code>nak coba</code> atau <code>,menu</code>. Setiap pengguna otomatis mendapat kuota 20 token gratis setiap hari yang di-reset pukul 00:00 WIB untuk memakai AI chat, image generator, downloader, hingga audio FX.
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary>Bagaimana cara menghubungkan API Key PixAI milik sendiri?</summary>
+                    <div class="faq-answer">
+                        Ketik perintah <code>,api-pixai</code> di WhatsApp Bot untuk mendapatkan kode OTP sementara (<code>SRO-XXXX</code>). Setelah itu buka halaman <a href="/pixai-api">PixAI Web Auth</a>, masukkan OTP, lalu salin Bookmarklet untuk dijalankan di tab <code>pixai.art</code>. Token JWT akunmu akan terhubung aman ke bot.
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary>Apa saja engine AI Image yang tersedia di perintah ,img?</summary>
+                    <div class="faq-answer">
+                        Bot Shiroko mendukung 4 engine sekaligus dalam 1 hub: <strong>PixAI.art</strong> (anime + token pool), <strong>UnoRouter</strong> (30+ model gratis &amp; pro seperti Flux, SDXL, Gemini Image), <strong>TokenMurah.net</strong>, serta <strong>ComfyUI Cloud GPU</strong> untuk VIP. Ketik <code>,imgmodels</code> di chat untuk melihat daftar lengkapnya.
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary>Bagaimana integrasi Bot Shiroko dengan Web Supervisi Akademik?</summary>
+                    <div class="faq-answer">
+                        Web Supervisi Akademik (Sensei-AI / GO Supervisi) terhubung dua arah lewat API bot. Guru atau supervisor bisa menerima notifikasi tugas &amp; hasil penilaian langsung ke WhatsApp, mengecek rapor nilai dengan <code>,supervisi</code>, atau mendengar ulasan suara dengan <code>,podcast</code>.
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary>Bagaimana cara upgrade VIP atau Top-Up Token?</summary>
+                    <div class="faq-answer">
+                        Ketik <code>,premium</code> atau <code>,topup</code> di chat bot untuk melihat rincian nominal &amp; QRIS dinamis. Setelah transfer, kirim foto bukti pembayaran dengan caption <code>,bukti</code> agar langsung diteruskan ke Owner untuk diverifikasi.
+                    </div>
+                </details>
+
+                <details class="faq-item">
+                    <summary>Apakah isi chat WhatsApp saya tampil di portal web?</summary>
+                    <div class="faq-answer">
+                        Tidak pernah. Portal web ini hanya membaca metrik agregat (jumlah pesan, pengguna aktif, katalog command, dan status koneksi) dari API bot secara real-time, tanpa menampilkan isi pesan pribadi maupun nomor pengguna.
+                    </div>
+                </details>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 9. FINAL CTA BANNER -->
+<section class="promo-section" aria-labelledby="cta-title">
+    <div class="landing-container">
+        <div class="cta-banner">
+            <span class="section-pill"><i class="fas fa-rocket" aria-hidden="true"></i> Siap Mencoba?</span>
+            <h2 id="cta-title">Mulai Gunakan Shiroko Project Sekarang</h2>
+            <p>Langsung sapa Shiroko di WhatsApp, hubungkan token PixAI milikmu, atau pantau status seluruh ekosistem lewat Control Center.</p>
+            <div class="cta-banner-actions">
+                <a href="https://wa.me/6285134342695?text=nak%20coba" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg">
+                    <i class="fab fa-whatsapp" aria-hidden="true"></i> Coba Bot di WhatsApp
+                </a>
+                <a href="/pixai-api" class="btn btn-outline btn-lg">
+                    <i class="fas fa-key" aria-hidden="true"></i> Buka PixAI Web Auth
+                </a>
+                <a href="/status" class="btn btn-outline btn-lg">
+                    <i class="fas fa-wave-square" aria-hidden="true"></i> Cek Status Live
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
 
 <%- include('partials/footer') %>
