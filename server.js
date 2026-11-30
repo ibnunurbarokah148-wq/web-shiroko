@@ -10,6 +10,7 @@ const AdmZip = require('adm-zip');
 
 const app = express();
 const PORT = process.env.PORT || 8080;
+const HOST = process.env.HOST || '0.0.0.0';
 const IS_PRODUCTION = process.env.NODE_ENV === 'production';
 const ASSET_VERSION = process.env.ASSET_VERSION || (IS_PRODUCTION ? '1.0.0' : Date.now().toString());
 const VPS_API_URL = process.env.VPS_API_URL || 'http://localhost:3000'; // Default fallback
@@ -797,8 +798,16 @@ app.get('/changelog', (req, res) => res.render('changelog', { title: 'Changelog 
 app.get('/about', (req, res) => res.render('about', { title: 'About - Shiroko Control Center', currentPath: '/about' }));
 app.get('/contact', (req, res) => res.render('contact', { title: 'Contact - Shiroko Control Center', currentPath: '/contact' }));
 
-app.listen(PORT, () => {
-    console.log(`Web Portal Shiroko Project berjalan di http://localhost:${PORT}`);
+app.listen(PORT, HOST, () => {
+    console.log(`Web Portal Shiroko Project berjalan di http://localhost:${PORT} (bind: ${HOST})`);
+    const nets = os.networkInterfaces();
+    for (const [name, addrs] of Object.entries(nets)) {
+        for (const iface of addrs || []) {
+            if (iface.family === 'IPv4' && !iface.internal) {
+                console.log(`  [LAN] ${name}: http://${iface.address}:${PORT}`);
+            }
+        }
+    }
 });
 
 

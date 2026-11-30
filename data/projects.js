@@ -166,8 +166,8 @@ const FALLBACK_CATALOG = {
             emoji: '🎨',
             description: 'Generate gambar 1-langkah & ubah gaya foto memakai PixAI, UnoRouter, TokenMurah & ComfyUI.',
             commands: [
-                { cmd: ',img', desc: 'Render gambar 1-langkah (--anime --real --pro --tm --comfy)', tier: 'free' },
-                { cmd: ',imgmodels', desc: 'Lihat katalog 30+ model gambar gratis & pro', tier: 'free' },
+                { cmd: ',img', desc: 'Render gambar 1-langkah sesuai model pilihanmu', tier: 'free' },
+                { cmd: ',settingmodel', desc: 'Pilih interaktif 6 model gambar (Free & VIP)', tier: 'free' },
                 { cmd: ',toghibli', desc: 'Ubah foto menjadi ilustrasi Studio Ghibli', tier: 'free' },
                 { cmd: ',tofigura', desc: 'Ubah foto menjadi action figure 1/7 scale', tier: 'free' },
                 { cmd: ',api-pixai', desc: 'Dapatkan OTP untuk hubungkan API Key PixAI via web', tier: 'free' }
