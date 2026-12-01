@@ -2946,6 +2946,28 @@ app.post('/api/save-pixai-token', pixaiLimiter, async (req, res) => {
     }
 });
 
+app.post('/api/payment/webhook', async (req, res) => {
+    const apiKey = req.headers['x-api-key'];
+    if (!apiKey) {
+        return res.status(401).json({ status: 'error', message: 'Unauthorized.' });
+    }
+    try {
+        const response = await axios.post(`${VPS_API_URL}/api/payment/webhook`, req.body || {}, {
+            headers: {
+                'x-api-key': String(apiKey),
+                'Content-Type': 'application/json'
+            },
+            timeout: 10000
+        });
+        return res.status(response.status).json(response.data);
+    } catch (error) {
+        if (error.response) {
+            return res.status(error.response.status).json(error.response.data);
+        }
+        return res.status(502).json({ status: 'error', message: 'Gagal meneruskan webhook pembayaran ke Bot VPS.' });
+    }
+});
+
 app.get('/status', async (req, res) => {
     const data = await getPublicDashboardData();
     res.render('status', {
