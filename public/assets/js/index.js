@@ -262,17 +262,17 @@
         const SCENARIOS = {
             image: {
                 tab: 'engines',
-                title: 'AI Image Hub (PixAI • UnoRouter • TokenMurah • ComfyUI)',
+                title: 'AI Image Hub (Multi-Engine & Cloud GPU)',
                 user: ',img --anime sunaookami shiroko di atap sekolah senja',
-                bot: '🎨 <strong>AI Image Hub</strong> — Merender via <em>PixAI / UnoRouter (nova-anime-xl:free)</em>... Selesai dalam 4 detik, Sensei! ✨',
+                bot: '🎨 <strong>AI Image Hub</strong> — Merender via <em>Shiroko Anime Engine (HD)</em>... Selesai dalam 4 detik, Sensei! ✨',
                 badge: 'Generated 1024×1024 Anime Illustration',
                 time: '19:40'
             },
             style: {
                 tab: 'engines',
-                title: 'AI Image Hub (PixAI • UnoRouter • TokenMurah • ComfyUI)',
+                title: 'AI Image Hub (Multi-Engine & Cloud GPU)',
                 user: '[Kirim Foto] ,toghibli',
-                bot: '🌿 <strong>Studio Ghibli Style</strong> — Foto berhasil ditransformasi via <em>UnoRouter (gemini-3.1-flash-image)</em>! Token aman. ✨',
+                bot: '🌿 <strong>Studio Ghibli Style</strong> — Foto berhasil ditransformasi via <em>Shiroko Img2Img Engine</em>! Token aman. ✨',
                 badge: 'Img2Img Studio Ghibli Transformation',
                 time: '19:42'
             },

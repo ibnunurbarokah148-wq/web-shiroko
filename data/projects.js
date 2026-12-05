@@ -15,7 +15,7 @@ function getProjects(supervisiUrl = '') {
             summary: 'Asisten WhatsApp serba bisa dengan AI bermemori, Voice Call AI real-time, AI Image Hub multi-engine, Audio FX lokal, manajemen grup, dan tools akademik.',
             highlights: [
                 'AI Chat & Voice Call AI langsung via telepon WhatsApp',
-                'AI Image Hub: PixAI, UnoRouter (30+ model), TokenMurah & ComfyUI',
+                'AI Image Hub multi-engine (Anime, Realistis, Img2Img & Cloud GPU)',
                 'Audio FX lokal FFmpeg, Canvas Blue Archive (,balogo), QR & PDF'
             ],
             primaryAction: {
@@ -155,7 +155,7 @@ const FALLBACK_CATALOG = {
             description: 'Asisten AI bermemori, Voice Call AI langsung ke WhatsApp, dan mode waifu.',
             commands: [
                 { cmd: ',shiroko', desc: 'Chat AI Shiroko dengan memori percakapan', tier: 'free' },
-                { cmd: ',aimode', desc: 'Pilih model AI (UnoRouter, Gemini, OpenRouter)', tier: 'free' },
+                { cmd: ',aimode', desc: 'Pilih mode & model AI sesuai kebutuhanmu', tier: 'free' },
                 { cmd: ',callai', desc: 'Panggilan suara AI langsung ke WhatsApp', tier: 'vip' },
                 { cmd: ',chat', desc: 'Obrolan mode karakter waifu interaktif', tier: 'free' }
             ]
@@ -164,7 +164,7 @@ const FALLBACK_CATALOG = {
             key: 'ai_image',
             label: 'AI Image Hub',
             emoji: '🎨',
-            description: 'Generate gambar 1-langkah & ubah gaya foto memakai PixAI, UnoRouter, TokenMurah & ComfyUI.',
+            description: 'Generate gambar 1-langkah & ubah gaya foto lewat AI Image Hub multi-engine & PixAI.',
             commands: [
                 { cmd: ',img', desc: 'Render gambar 1-langkah sesuai model pilihanmu', tier: 'free' },
                 { cmd: ',settingmodel', desc: 'Pilih interaktif 6 model gambar (Free & VIP)', tier: 'free' },

@@ -23,7 +23,7 @@
         <img src="/assets/img/logo.jpeg" alt="Persona Shiroko" class="persona-avatar">
         <div class="persona-copy">
             <span class="persona-name">SHIROKO</span>
-            <p id="shiroko-message"><%= data.dataSource === 'live' ? 'Semua kanal sedang kupantau secara real-time.' : 'Telemetry bot belum terhubung; pastikan WEB_SECRET_KEY dan VPS_API_URL sesuai.' %> Data terakhir diperbarui <time id="last-updated"><%= data.updatedAt ? new Date(data.updatedAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '--:--:--' %></time>.</p>
+            <p id="shiroko-message"><%= data.dataSource === 'live' ? 'Semua kanal sedang kupantau secara real-time.' : 'Telemetry bot sedang tidak terhubung. Mencoba menyambung ulang secara otomatis.' %> Data terakhir diperbarui <time id="last-updated"><%= data.updatedAt ? new Date(data.updatedAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '--:--:--' %></time>.</p>
         </div>
         <div class="signal-bars" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
     </section>
@@ -88,7 +88,7 @@
     <% if (data.allServices && data.allServices.length) { %>
     <section class="services-section">
         <header class="section-heading">
-            <div><span class="panel-kicker">AI &amp; ENGINE PROVIDERS</span><h2>Provider terhubung</h2></div>
+            <div><span class="panel-kicker">AI &amp; ENGINE STATUS</span><h2>Status mesin AI</h2></div>
         </header>
         <div class="service-grid">
             <% data.allServices.forEach(svc => { %>
@@ -98,7 +98,7 @@
                         <span class="service-state <%= String(svc.status || 'UNKNOWN').toLowerCase() %>"><i></i><%= svc.status %></span>
                     </div>
                     <h3><%= svc.name %></h3>
-                    <p><%= svc.detail || 'Layanan backend dan AI provider yang dipantau langsung dari API Bot Shiroko.' %></p>
+                    <p><%= svc.detail || 'Mesin AI & layanan backend yang dipantau langsung oleh sistem Shiroko.' %></p>
                     <div class="service-card-footer">
                         <span>Latency</span>
                         <strong><%= svc.latency !== null && svc.latency !== undefined ? svc.latency + ' ms' : '--' %></strong>

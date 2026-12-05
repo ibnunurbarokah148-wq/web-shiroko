@@ -150,6 +150,145 @@ async function getVPSData() {
     }
 }
 
+const SENSITIVE_PROVIDER_PATTERNS = [
+    { re: /\(\s*(?:unorouter|tokenmurah(?:\.net)?|openrouter|gemini|ollama|comfyui|vast\.ai)[^)]*\)/gi, rep: '' },
+    { re: /\btokenmurah(?:\.net)?\b/gi, rep: 'Shiroko Image Engine' },
+    { re: /\bunorouter(?:\s+ai)?\b/gi, rep: 'AI Gateway' },
+    { re: /\bopenrouter(?:\s+ai)?\b/gi, rep: 'Multi-Model Router' },
+    { re: /\bvast\.ai\b/gi, rep: 'Cloud GPU' },
+    { re: /\bcloudflare\s+workers\s+ai\b/gi, rep: 'Cloud AI' },
+    { re: /\bcomfyui(?:\s+cloud)?(?:\s+gpu)?\b/gi, rep: 'Cloud GPU Engine' },
+    { re: /\bgoogle\s+gemini(?:\s+api)?\b/gi, rep: 'Cloud AI' },
+    { re: /\bgemini(?:\s+api)?\b/gi, rep: 'Cloud AI' },
+    { re: /\bollama\b/gi, rep: 'Local AI' },
+    { re: /\s*--tm\b/gi, rep: '' },
+    { re: /\s*--comfy\b/gi, rep: '' }
+];
+
+function sanitizePublicText(input) {
+    let text = String(input || '');
+    if (/pilih\s+model\s*(?:&|dan)?\s*provider\s+ai/i.test(text) && /(unorouter|openrouter|gemini|tokenmurah)/i.test(text)) {
+        return 'Pilih mode & model AI sesuai kebutuhanmu';
+    }
+    for (const rule of SENSITIVE_PROVIDER_PATTERNS) {
+        text = text.replace(rule.re, rule.rep);
+    }
+    return text.replace(/\s{2,}/g, ' ').replace(/\s+([.,;!?])/g, '$1').trim();
+}
+
+function sanitizePublicCatalog(rawCatalog) {
+    if (!rawCatalog || !Array.isArray(rawCatalog.categories)) return FALLBACK_CATALOG;
+    return {
+        ...rawCatalog,
+        categories: rawCatalog.categories.map(cat => ({
+            ...cat,
+            label: sanitizePublicText(cat.label),
+            description: sanitizePublicText(cat.description),
+            commands: Array.isArray(cat.commands)
+                ? cat.commands.map(cmd => ({
+                    ...cmd,
+                    desc: sanitizePublicText(cmd.desc)
+                }))
+                : []
+        }))
+    };
+}
+
+function sanitizePublicEngineServices(sourceServices = [], coreDefinitions = []) {
+    const coreIds = new Set(coreDefinitions.map(d => d.id));
+    const coreKeywords = coreDefinitions.flatMap(d => d.keywords || []);
+    const publicEngines = [];
+
+    for (const svc of sourceServices) {
+        const rawId = String(svc?.id || '').toLowerCase();
+        const rawName = String(svc?.name || '').trim();
+        const lowerName = rawName.toLowerCase();
+        if (coreIds.has(rawId) || coreKeywords.some(k => lowerName.includes(k))) {
+            continue;
+        }
+
+        let mapped = null;
+        if (lowerName.includes('unorouter')) {
+            mapped = {
+                name: 'Primary AI Gateway',
+                icon: 'fas fa-route',
+                detail: 'Gateway utama pemrosesan chat & multimodal AI.'
+            };
+        } else if (lowerName.includes('tokenmurah')) {
+            mapped = {
+                name: 'Pro Image Engine',
+                icon: 'fas fa-gem',
+                detail: 'Mesin pemrosesan gambar AI resolusi tinggi.'
+            };
+        } else if (lowerName.includes('pixai')) {
+            mapped = {
+                name: 'PixAI Engine',
+                icon: 'fas fa-palette',
+                detail: 'Mesin ilustrasi anime terintegrasi dengan PixAI Web Auth.'
+            };
+        } else if (lowerName.includes('comfyui') || lowerName.includes('vast')) {
+            mapped = {
+                name: 'Cloud GPU Render',
+                icon: 'fas fa-microchip',
+                detail: 'Pipeline Cloud GPU khusus untuk generasi gambar VIP.'
+            };
+        } else if (lowerName.includes('gemini')) {
+            mapped = {
+                name: 'Cloud AI Core',
+                icon: 'fas fa-brain',
+                detail: 'Mesin penalaran AI & pemrosesan konteks cepat.'
+            };
+        } else if (lowerName.includes('openrouter')) {
+            mapped = {
+                name: 'Multi-Model Router',
+                icon: 'fas fa-network-wired',
+                detail: 'Router cadangan multi-model untuk stabilitas layanan.'
+            };
+        } else if (lowerName.includes('ollama') || lowerName.includes('local ai')) {
+            mapped = {
+                name: 'Local AI Engine',
+                icon: 'fas fa-server',
+                detail: 'Mesin inferensi lokal untuk respons ringan.'
+            };
+        } else {
+            mapped = {
+                name: sanitizePublicText(rawName) || 'AI Engine Node',
+                icon: svc?.icon || 'fas fa-server',
+                detail: 'Mesin AI & layanan backend yang dipantau langsung oleh sistem Shiroko.'
+            };
+        }
+
+        const latencyValue = Number(svc?.latency ?? svc?.latencyMs);
+        publicEngines.push({
+            name: mapped.name,
+            status: normalizeServiceStatus(svc?.status),
+            icon: mapped.icon,
+            detail: mapped.detail,
+            latency: Number.isFinite(latencyValue) && latencyValue >= 0 ? latencyValue : null
+        });
+    }
+
+    return publicEngines;
+}
+
+function sanitizeActivityItem(item = {}) {
+    const rawMsg = String(item.message || item.title || '');
+    const cleanedMsg = sanitizePublicText(
+        rawMsg
+            .replace(/\b\d+@newsletter\b/gi, 'kanal WhatsApp')
+            .replace(/\b[\d-]+@g\.us\b/gi, 'grup WhatsApp')
+            .replace(/\b\d+@(?:s\.whatsapp\.net|lid)\b/gi, 'pengguna WhatsApp')
+    );
+    return {
+        id: item.id,
+        platform: item.platform,
+        type: item.type,
+        message: cleanedMsg || 'Aktivitas sistem tercatat.',
+        time: item.time || '--:--',
+        timestamp: item.timestamp
+    };
+}
+
 let catalogCache = null;
 let catalogCacheTime = 0;
 async function getVPSCatalog() {
@@ -161,7 +300,7 @@ async function getVPSCatalog() {
             timeout: 5000
         });
         if (response.data && Array.isArray(response.data.categories)) {
-            catalogCache = response.data;
+            catalogCache = sanitizePublicCatalog(response.data);
             catalogCacheTime = now;
             return catalogCache;
         }
@@ -263,8 +402,8 @@ function buildDashboardData(rawData = {}) {
             globalStatus
         },
         services,
-        allServices: isFallback ? [] : sourceServices,
-        activity: Array.isArray(rawData.activity) ? rawData.activity.slice(0, 6) : [],
+        allServices: isFallback ? [] : sanitizePublicEngineServices(sourceServices, definitions),
+        activity: Array.isArray(rawData.activity) ? rawData.activity.slice(0, 6).map(sanitizeActivityItem) : [],
         activitySeries: rawData.activitySeries && typeof rawData.activitySeries === 'object' ? rawData.activitySeries : null,
         dataSource: isFallback ? 'fallback' : 'live',
         generatedAt: rawData.generatedAt || rawData.updatedAt || null,
@@ -2478,20 +2617,191 @@ app.post('/admin/api/agent/stop', (req, res) => {
     res.json({ status: 'ok', message: 'Sinyal henti dikirim ke proses agent.' });
 });
 
+// 8D. AI Agent File Attachments (Upload / Preview / Delete)
+const AGENT_UPLOAD_MAX_FILES = 10;
+const AGENT_UPLOAD_MAX_SIZE = 25 * 1024 * 1024; // 25 MB per file
+const AGENT_UPLOAD_RETENTION_MS = 7 * 24 * 60 * 60 * 1000; // 7 hari
+
+function getAgentUploadsDir() {
+    const dir = path.join(getFmBaseDir(), '.shiroko-agent-uploads');
+    if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
+    }
+    return dir;
+}
+
+function pruneOldAgentUploads() {
+    try {
+        const dir = getAgentUploadsDir();
+        const now = Date.now();
+        for (const name of fs.readdirSync(dir)) {
+            const full = path.join(dir, name);
+            try {
+                const st = fs.statSync(full);
+                if (st.isFile() && (now - st.mtimeMs) > AGENT_UPLOAD_RETENTION_MS) {
+                    fs.unlinkSync(full);
+                }
+            } catch {}
+        }
+    } catch {}
+}
+
+function sanitizeAgentUploadFilename(originalName) {
+    const base = path.basename(String(originalName || 'file')).trim();
+    const cleaned = base
+        .replace(/[^a-zA-Z0-9._-]/g, '_')
+        .replace(/_{2,}/g, '_')
+        .replace(/^\.+/, '');
+    return (cleaned || 'file').slice(0, 90);
+}
+
+function formatAgentFileSize(bytes) {
+    const num = Number(bytes || 0);
+    if (num >= 1024 * 1024) return (num / (1024 * 1024)).toFixed(2) + ' MB';
+    if (num >= 1024) return (num / 1024).toFixed(1) + ' KB';
+    return num + ' B';
+}
+
+function isImageFilenameOrMime(name, mime) {
+    if (String(mime || '').toLowerCase().startsWith('image/')) return true;
+    return /\.(png|jpe?g|gif|webp|bmp|svg|ico|avif)$/i.test(String(name || ''));
+}
+
+function resolveSafeAgentUploadPath(idRaw) {
+    const id = path.basename(String(idRaw || '').trim());
+    if (!id || id === '.' || id === '..' || id !== String(idRaw || '').trim()) {
+        return null;
+    }
+    const baseDir = path.resolve(getAgentUploadsDir());
+    const fullPath = path.resolve(baseDir, id);
+    const rel = path.relative(baseDir, fullPath);
+    if (rel.startsWith('..') || path.isAbsolute(rel)) return null;
+    return { id, fullPath };
+}
+
+const agentUploadStorage = multer.diskStorage({
+    destination: (req, file, cb) => {
+        try {
+            cb(null, getAgentUploadsDir());
+        } catch (err) {
+            cb(err);
+        }
+    },
+    filename: (req, file, cb) => {
+        const safeName = sanitizeAgentUploadFilename(file.originalname);
+        const stamp = Date.now().toString(36);
+        const rand = crypto.randomBytes(3).toString('hex');
+        cb(null, `${stamp}-${rand}-${safeName}`);
+    }
+});
+
+const agentFileUpload = multer({
+    storage: agentUploadStorage,
+    limits: {
+        fileSize: AGENT_UPLOAD_MAX_SIZE,
+        files: AGENT_UPLOAD_MAX_FILES
+    }
+});
+
+app.post('/admin/api/agent/upload', (req, res) => {
+    if (!req.session.isAdmin) return res.status(401).json({ error: 'Unauthorized' });
+
+    agentFileUpload.array('files', AGENT_UPLOAD_MAX_FILES)(req, res, (err) => {
+        if (err) {
+            if (err.code === 'LIMIT_FILE_SIZE') {
+                return res.status(400).json({ error: 'Ukuran file terlalu besar (maks 25 MB per file).' });
+            }
+            if (err.code === 'LIMIT_FILE_COUNT') {
+                return res.status(400).json({ error: `Maksimal ${AGENT_UPLOAD_MAX_FILES} file sekaligus.` });
+            }
+            return res.status(400).json({ error: err.message || 'Gagal mengunggah file.' });
+        }
+
+        const uploaded = Array.isArray(req.files) ? req.files : [];
+        if (!uploaded.length) {
+            return res.status(400).json({ error: 'Tidak ada file yang diunggah.' });
+        }
+
+        pruneOldAgentUploads();
+
+        const files = uploaded.map(f => ({
+            id: f.filename,
+            originalName: path.basename(f.originalname || f.filename),
+            path: f.path.replace(/\\/g, '/'),
+            size: f.size,
+            mimeType: f.mimetype || 'application/octet-stream',
+            isImage: isImageFilenameOrMime(f.originalname, f.mimetype),
+            previewUrl: `/admin/api/agent/uploads/${encodeURIComponent(f.filename)}`
+        }));
+
+        res.json({ status: 'ok', files });
+    });
+});
+
+app.get('/admin/api/agent/uploads/:id', (req, res) => {
+    if (!req.session.isAdmin) return res.status(401).json({ error: 'Unauthorized' });
+    const resolved = resolveSafeAgentUploadPath(req.params.id);
+    if (!resolved || !fs.existsSync(resolved.fullPath)) {
+        return res.status(404).json({ error: 'File lampiran tidak ditemukan.' });
+    }
+    res.sendFile(resolved.fullPath);
+});
+
+app.delete('/admin/api/agent/uploads/:id', (req, res) => {
+    if (!req.session.isAdmin) return res.status(401).json({ error: 'Unauthorized' });
+    const resolved = resolveSafeAgentUploadPath(req.params.id);
+    if (!resolved) return res.status(400).json({ error: 'ID file tidak valid.' });
+    try {
+        if (fs.existsSync(resolved.fullPath)) {
+            fs.unlinkSync(resolved.fullPath);
+        }
+        res.json({ status: 'ok' });
+    } catch (e) {
+        res.status(500).json({ error: 'Gagal menghapus file: ' + e.message });
+    }
+});
+
 app.post('/admin/api/agent/run', (req, res) => {
     if (!req.session.isAdmin) return res.status(401).json({ error: 'Unauthorized' });
 
     const providerId = String(req.body?.provider || 'antigravity').trim();
-    const prompt = String(req.body?.prompt || '').trim();
+    const rawPrompt = String(req.body?.prompt || '').trim();
     const model = String(req.body?.model || '').trim();
     const effort = String(req.body?.effort || '').trim();
     const sessionIdInput = String(req.body?.sessionId || '').trim();
     const autoApprove = req.body?.autoApprove !== false;
     const thinking = Boolean(req.body?.thinking);
     const rawCwd = String(req.body?.cwd || path.join(getFmBaseDir(), 'web-shiroko')).trim();
+    const rawAttachments = Array.isArray(req.body?.attachments) ? req.body.attachments.slice(0, AGENT_UPLOAD_MAX_FILES) : [];
 
-    if (!prompt) return res.status(400).json({ error: 'Prompt tidak boleh kosong.' });
-    if (prompt.length > 32000) return res.status(400).json({ error: 'Prompt terlalu panjang (maks 32.000 karakter).' });
+    // Validasi lampiran file (pastikan semua berada di dalam folder .shiroko-agent-uploads)
+    const validatedAttachments = [];
+    for (const att of rawAttachments) {
+        const idCandidate = String(att?.id || '').trim();
+        const resolved = resolveSafeAgentUploadPath(idCandidate);
+        if (!resolved) continue;
+        try {
+            const st = fs.statSync(resolved.fullPath);
+            if (!st.isFile()) continue;
+            const originalName = path.basename(String(att?.originalName || resolved.id)).slice(0, 120);
+            const mimeType = String(att?.mimeType || 'application/octet-stream').slice(0, 100);
+            validatedAttachments.push({
+                id: resolved.id,
+                originalName,
+                path: resolved.fullPath.replace(/\\/g, '/'),
+                size: st.size,
+                mimeType,
+                isImage: isImageFilenameOrMime(originalName, mimeType)
+            });
+        } catch {}
+    }
+
+    const userPrompt = rawPrompt || (validatedAttachments.length
+        ? 'Tolong periksa dan analisis file lampiran yang saya kirimkan ini.'
+        : '');
+
+    if (!userPrompt) return res.status(400).json({ error: 'Prompt atau lampiran file tidak boleh kosong.' });
+    if (userPrompt.length > 32000) return res.status(400).json({ error: 'Prompt terlalu panjang (maks 32.000 karakter).' });
 
     const provider = getAgentProviders().find(p => p.id === providerId);
     if (!provider) return res.status(400).json({ error: 'Provider AI tidak valid.' });
@@ -2519,11 +2829,28 @@ app.post('/admin/api/agent/run', (req, res) => {
         return res.status(400).json({ error: 'Format Session ID tidak valid.' });
     }
 
+    // Rakit prompt final dengan referensi path file lampiran (aman untuk semua CLI)
+    let prompt = userPrompt;
+    if (validatedAttachments.length) {
+        const attachLines = validatedAttachments.map((a, idx) =>
+            `${idx + 1}. ${a.originalName} (${a.mimeType}, ${formatAgentFileSize(a.size)}) -> ${a.path}`
+        ).join('\n');
+        prompt = [
+            '[LAMPIRAN FILE USER — sudah diupload ke VPS]',
+            attachLines,
+            'Catatan: File di atas tersedia langsung di disk pada path absolutnya. Baca/inspeksi file lampiran tersebut (baik teks, kode, log, gambar, maupun PDF) menggunakan tool baca file atau shell sebelum menjawab.',
+            '',
+            '[INSTRUKSI USER]',
+            userPrompt
+        ].join('\n');
+    }
+
     // Susun argumen CLI aman tanpa shell interpolation
     let args = [];
     if (providerId === 'antigravity') {
         args = ['--output-format', 'stream-json'];
         if (autoApprove) args.push('--dangerously-skip-permissions');
+        if (validatedAttachments.length) args.push('--add-dir', getAgentUploadsDir());
         if (model) args.push('--model', model);
         if (effort) args.push('--effort', effort);
         if (sessionIdInput) args.push('--conversation', sessionIdInput);
@@ -2534,6 +2861,9 @@ app.post('/admin/api/agent/run', (req, res) => {
         if (thinking) args.push('--thinking');
         if (model) args.push('--model', model);
         if (sessionIdInput) args.push('--session', sessionIdInput);
+        for (const att of validatedAttachments) {
+            args.push('-f', att.path);
+        }
         args.push(prompt);
     } else if (providerId === 'command-code') {
         args = ['-p', prompt];
@@ -2543,7 +2873,8 @@ app.post('/admin/api/agent/run', (req, res) => {
 
     const runId = crypto.randomBytes(6).toString('hex');
     const startedAt = Date.now();
-    const cmdPreview = `${provider.cli} ${args.slice(0, -1).join(' ')} "${prompt.slice(0, 80).replace(/\s+/g, ' ')}${prompt.length > 80 ? '...' : ''}"`.trim();
+    const attachBadge = validatedAttachments.length ? `[+${validatedAttachments.length} file] ` : '';
+    const cmdPreview = `${provider.cli} ${args.slice(0, -1).join(' ')} "${(attachBadge + userPrompt).slice(0, 80).replace(/\s+/g, ' ')}${(attachBadge + userPrompt).length > 80 ? '...' : ''}"`.trim();
 
     // Setup Server-Sent Events (SSE)
     res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
@@ -2586,7 +2917,7 @@ app.post('/admin/api/agent/run', (req, res) => {
         providerName: provider.name,
         model: model || 'default',
         cwd: resolvedCwd,
-        promptPreview: prompt.slice(0, 140),
+        promptPreview: (attachBadge + userPrompt).slice(0, 140),
         startedAt,
         status: 'running',
         sessionId: sessionIdInput || null,
@@ -2610,6 +2941,7 @@ app.post('/admin/api/agent/run', (req, res) => {
         model: model || 'default',
         cwd: resolvedCwd,
         sessionId: runState.sessionId,
+        attachmentsCount: validatedAttachments.length,
         commandPreview: cmdPreview
     });
 

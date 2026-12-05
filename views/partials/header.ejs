@@ -26,8 +26,12 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/assets/css/main.css?v=<%= assetVersion %>">
+    <%
+        const rawVps = typeof vpsUrl !== 'undefined' ? String(vpsUrl || '') : '';
+        const publicVpsUrl = /^https:\/\//i.test(rawVps) && !/(localhost|127\.0\.0\.1|0\.0\.0\.0)/i.test(rawVps) ? rawVps : '';
+    %>
     <script>
-        window.VPS_API_URL = <%- JSON.stringify(typeof vpsUrl !== 'undefined' ? vpsUrl : 'http://localhost:3000') %>;
+        window.VPS_API_URL = <%- JSON.stringify(publicVpsUrl) %>;
     </script>
 </head>
 <body class="<%= typeof isHome !== 'undefined' && isHome ? 'promo-page' : '' %><%= typeof isStatusDashboard !== 'undefined' && isStatusDashboard ? ' dashboard-page' : '' %>">
